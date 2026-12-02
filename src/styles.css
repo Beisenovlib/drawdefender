@@ -22,6 +22,8 @@ body {
 
 #app {
   width: 100%;
+  height: 100%;
+  height: 100vh;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -838,9 +840,10 @@ body {
 
 /* ---------- Fullscreen Battlefield + Corner 10x10 Touchpads ---------- */
 .fullscreen-battle {
-  position: relative;
+  position: fixed;
+  inset: 0;
   width: 100%;
-  height: 100dvh;
+  height: 100%;
   overflow: hidden;
   background: #0f172a;
 }
@@ -1034,12 +1037,58 @@ body {
 .turn-pill.p1 { background: #1d4ed8; color: #ffffff; }
 .turn-pill.p2 { background: #7e22ce; color: #ffffff; }
 
-@media (max-width: 560px) {
+@media (min-width: 900px) {
+  .pad-square {
+    width: clamp(190px, 24vmin, 250px);
+    height: clamp(190px, 24vmin, 250px);
+  }
+  .dock-buttons .btn {
+    min-height: 40px;
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 680px) {
+  .corner-dock {
+    bottom: 8px;
+    gap: 6px;
+  }
+  .dock-left {
+    left: 8px;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .dock-right {
+    right: 8px;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+  .dock-left .dock-buttons,
+  .dock-right .dock-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .dock-right .dock-buttons {
+    justify-content: flex-end;
+    max-width: 48vw;
+  }
+  .dock-left .dock-buttons {
+    justify-content: flex-start;
+    max-width: 48vw;
+  }
+  .dock-buttons .btn {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
   .spells-dock {
+    left: 8px;
+    bottom: 8px;
     max-width: 46vw;
   }
   .pad-square {
-    width: clamp(136px, 34vw, 175px);
-    height: clamp(136px, 34vw, 175px);
+    width: clamp(130px, 41vw, 170px);
+    height: clamp(130px, 41vw, 170px);
   }
 }

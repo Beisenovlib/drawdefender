@@ -2,6 +2,7 @@ import { SoundFX } from '../audio/SoundFX';
 import { DEFAULT_LEVELS } from '../data/defaultLevels';
 import type { TwoPlayerVariant } from '../modes/TwoPlayerBattle';
 import { AVATAR_OPTIONS, ProfileStore } from '../storage/ProfileStore';
+import { isFullscreenActive, toggleFullscreen } from '../utils/fullscreen';
 
 export type ScreenName = 'home' | 'levels' | 'magic_book' | 'parent_dashboard' | 'battle' | 'two_player';
 
@@ -46,6 +47,9 @@ export function renderHomeScreen(
           </button>
           <button id="btn-home-sound" class="btn ${prof.soundEnabled ? 'active' : ''}" title="Звук">
             ${prof.soundEnabled ? '🔊' : '🔇'}
+          </button>
+          <button id="btn-home-fs" class="btn ${isFullscreenActive() ? 'active' : ''}" title="На весь экран">
+            ⛶
           </button>
         </div>
       </header>
@@ -96,6 +100,10 @@ export function renderHomeScreen(
   });
   container.querySelector('#btn-home-sound')?.addEventListener('click', () => {
     sound.enabled = store.toggleSound();
+    renderHomeScreen(container, store, sound, actions, onOpenProfiles, onOpenParentGate);
+  });
+  container.querySelector('#btn-home-fs')?.addEventListener('click', async () => {
+    await toggleFullscreen();
     renderHomeScreen(container, store, sound, actions, onOpenProfiles, onOpenParentGate);
   });
   container.querySelector('#btn-quick-play')?.addEventListener('click', () => {

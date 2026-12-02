@@ -22,8 +22,10 @@ export class PvPRenderer {
   public resize(): void {
     const rect = this.canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.floor(rect.width * dpr));
-    const h = Math.max(1, Math.floor(rect.height * dpr));
+    const cssW = rect.width > 0 ? rect.width : this.canvas.clientWidth || window.innerWidth;
+    const cssH = rect.height > 0 ? rect.height : this.canvas.clientHeight || window.innerHeight;
+    const w = Math.max(1, Math.floor(cssW * dpr));
+    const h = Math.max(1, Math.floor(cssH * dpr));
     if (this.canvas.width !== w || this.canvas.height !== h) {
       this.canvas.width = w;
       this.canvas.height = h;

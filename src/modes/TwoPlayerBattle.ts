@@ -3,6 +3,7 @@ import { PvPSimulation } from '../combat/PvPSimulation';
 import { InputPad } from '../engine/InputPad';
 import { PvPRenderer } from '../engine/PvPRenderer';
 import { HandwritingRecognizer } from '../recognition/HandwritingRecognizer';
+import { toggleFullscreen } from '../utils/fullscreen';
 
 export type TwoPlayerVariant = 'side_by_side' | 'turn_based';
 
@@ -31,9 +32,10 @@ export function launchTwoPlayerBattle(
 
         <div class="hud-top-stack">
           <div class="hud-top-bar">
-            <span class="p1-badge">🔵 Игрок 1: <strong id="p1-score">0</strong></span>
-            <button id="btn-2p-exit" class="btn">← В меню</button>
-            <span class="p2-badge">🟣 Игрок 2: <strong id="p2-score">0</strong></span>
+            <span class="p1-badge">🔵 И1: <strong id="p1-score">0</strong></span>
+            <button id="btn-2p-exit" class="btn">← Меню</button>
+            <button id="btn-2p-fs" class="btn" title="На весь экран">⛶</button>
+            <span class="p2-badge">🟣 И2: <strong id="p2-score">0</strong></span>
           </div>
           <div id="pvp-feedback" class="hud-feedback">🔵 Игрок 1 vs 🟣 Игрок 2 — рисуйте буквы!</div>
         </div>
@@ -196,6 +198,9 @@ export function launchTwoPlayerBattle(
   document.getElementById('btn-2p-exit')?.addEventListener('click', () => {
     cleanup();
     onExit();
+  });
+  document.getElementById('btn-2p-fs')?.addEventListener('click', () => {
+    void toggleFullscreen();
   });
   document.getElementById('btn-2p-menu')?.addEventListener('click', () => {
     cleanup();

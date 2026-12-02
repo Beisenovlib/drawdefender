@@ -12,6 +12,7 @@ import {
   VoiceSpellListener
 } from './recognition/SpeechRecognizer';
 import { ProfileStore } from './storage/ProfileStore';
+import { enterFullscreen, toggleFullscreen } from './utils/fullscreen';
 import {
   openParentalGateModal,
   openProfilesModal,
@@ -56,6 +57,7 @@ function stopActiveBattles(): void {
 
 function startTwoPlayer(variant: TwoPlayerVariant): void {
   stopActiveBattles();
+  void enterFullscreen();
   currentScreen = 'two_player';
   sound.enabled = store.getActiveProfile().soundEnabled;
   twoPlayerSession = launchTwoPlayerBattle(
@@ -99,6 +101,7 @@ function navigate(screen: ScreenName): void {
 
 function startBattle(levelIndex: number): void {
   stopActiveBattles();
+  void enterFullscreen();
   currentScreen = 'battle';
   const level = DEFAULT_LEVELS[levelIndex] ?? DEFAULT_LEVELS[0];
   const prof = store.getActiveProfile();
@@ -134,6 +137,7 @@ function startBattle(levelIndex: number): void {
         <div class="hud-top-bar">
           <button id="btn-battle-menu" class="btn">← Меню</button>
           <span class="battle-title">${level.title}</span>
+          <button id="btn-battle-fs" class="btn" title="На весь экран">⛶</button>
           <span class="stat-pill">${prof.silentMode ? '🤫 Режим тишины' : '🎙️ Голос + Рисунок'}</span>
         </div>
         <div id="feedback-bar" class="hud-feedback">${level.subtitle}</div>
@@ -363,6 +367,9 @@ function startBattle(levelIndex: number): void {
   updateButtons();
 
   btnBattleMenu.addEventListener('click', () => navigate('levels'));
+  document.getElementById('btn-battle-fs')?.addEventListener('click', () => {
+    void toggleFullscreen();
+  });
   btnOverlayMenu.addEventListener('click', () => navigate('levels'));
   btnRetry.addEventListener('click', () => startBattle(levelIndex));
   btnNext.addEventListener('click', () => {
@@ -430,5 +437,11 @@ function startBattle(levelIndex: number): void {
 
   battleRafId = requestAnimationFrame(loop);
 }
+
+window.addEventListener('contextmenu', (e) => {
+  if (currentScreen === 'battle' || currentScreen === 'two_player') {
+    e.preventDefault();
+  }
+});
 
 navigate('home');
