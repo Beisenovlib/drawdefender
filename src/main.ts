@@ -58,7 +58,14 @@ function startTwoPlayer(variant: TwoPlayerVariant): void {
   stopActiveBattles();
   currentScreen = 'two_player';
   sound.enabled = store.getActiveProfile().soundEnabled;
-  twoPlayerSession = launchTwoPlayerBattle(app, variant, sound, recognizer, () => navigate('home'));
+  twoPlayerSession = launchTwoPlayerBattle(
+    app,
+    variant,
+    sound,
+    recognizer,
+    () => navigate('home'),
+    () => startTwoPlayer(variant)
+  );
 }
 
 function navigate(screen: ScreenName): void {
@@ -123,13 +130,14 @@ function startBattle(levelIndex: number): void {
     <div class="fullscreen-battle">
       <canvas id="arena-canvas" class="arena-bg-canvas"></canvas>
 
-      <div class="hud-top-bar">
-        <button id="btn-battle-menu" class="btn">← Меню</button>
-        <span class="battle-title">${level.title}</span>
-        <span class="stat-pill">${prof.silentMode ? '🤫 Режим тишины' : '🎙️ Голос + Рисунок'}</span>
+      <div class="hud-top-stack">
+        <div class="hud-top-bar">
+          <button id="btn-battle-menu" class="btn">← Меню</button>
+          <span class="battle-title">${level.title}</span>
+          <span class="stat-pill">${prof.silentMode ? '🤫 Режим тишины' : '🎙️ Голос + Рисунок'}</span>
+        </div>
+        <div id="feedback-bar" class="hud-feedback">${level.subtitle}</div>
       </div>
-
-      <div id="feedback-bar" class="hud-feedback">${level.subtitle}</div>
 
       <!-- Bottom-left spell prompts & voice karaoke -->
       <div class="spells-dock">

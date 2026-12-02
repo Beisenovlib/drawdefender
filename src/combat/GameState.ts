@@ -445,7 +445,14 @@ export class GameSimulation {
 
   private spawnCube(kind: CubeKind): void {
     const letter = this.pickWeightedLetter();
-    const x = 190 + Math.random() * 420;
+    let x = 190 + Math.random() * 420;
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const candidate = 190 + Math.random() * 420;
+      if (this.cubes.every((c) => Math.abs(c.x - candidate) >= 66 || c.y > 120)) {
+        x = candidate;
+        break;
+      }
+    }
     this.cubes.push({
       id: this.nextId++,
       letter,

@@ -1,6 +1,5 @@
 import { SoundFX } from '../audio/SoundFX';
 import { PvPSimulation } from '../combat/PvPSimulation';
-import { ArenaRenderer as _unused } from '../engine/ArenaRenderer';
 import { InputPad } from '../engine/InputPad';
 import { PvPRenderer } from '../engine/PvPRenderer';
 import { HandwritingRecognizer } from '../recognition/HandwritingRecognizer';
@@ -11,14 +10,13 @@ export interface TwoPlayerSession {
   cleanup: () => void;
 }
 
-void _unused;
-
 export function launchTwoPlayerBattle(
   container: HTMLElement,
   variant: TwoPlayerVariant,
   sound: SoundFX,
   recognizer: HandwritingRecognizer,
-  onExit: () => void
+  onExit: () => void,
+  onRestart: () => void
 ): TwoPlayerSession {
   let activeTurn: 1 | 2 = 1;
   let turnTimeLeft = 10.0;
@@ -31,15 +29,15 @@ export function launchTwoPlayerBattle(
       <div class="fullscreen-battle">
         <canvas id="arena-canvas" class="arena-bg-canvas"></canvas>
 
-        <div class="hud-top-bar">
-          <span class="p1-badge">🔵 Игрок 1: <strong id="p1-score">0</strong></span>
-          <button id="btn-2p-exit" class="btn">← В меню</button>
-          <span class="p2-badge">🟣 Игрок 2: <strong id="p2-score">0</strong></span>
+        <div class="hud-top-stack">
+          <div class="hud-top-bar">
+            <span class="p1-badge">🔵 Игрок 1: <strong id="p1-score">0</strong></span>
+            <button id="btn-2p-exit" class="btn">← В меню</button>
+            <span class="p2-badge">🟣 Игрок 2: <strong id="p2-score">0</strong></span>
+          </div>
+          <div id="pvp-feedback" class="hud-feedback">🔵 Игрок 1 vs 🟣 Игрок 2 — рисуйте буквы!</div>
         </div>
 
-        <div id="pvp-feedback" class="hud-feedback">🔵 Игрок 1 vs 🟣 Игрок 2 — рисуйте буквы!</div>
-
-        <!-- Bottom-Left Dock: Player 1 10x10 Square Pad + Attached Controls -->
         <div class="corner-dock dock-left">
           <div class="pad-square pad-p1">
             <canvas id="input-canvas-p1" class="input-canvas"></canvas>
@@ -51,7 +49,6 @@ export function launchTwoPlayerBattle(
           </div>
         </div>
 
-        <!-- Bottom-Right Dock: Attached Controls + Player 2 10x10 Square Pad -->
         <div class="corner-dock dock-right">
           <div class="dock-buttons">
             <button id="btn-clear-p2" class="btn">Сброс</button>
@@ -79,13 +76,14 @@ export function launchTwoPlayerBattle(
       <div class="fullscreen-battle">
         <canvas id="arena-canvas" class="arena-bg-canvas"></canvas>
 
-        <div class="hud-top-bar">
-          <span class="p1-badge">🔵 И1: <strong id="p1-score">0</strong></span>
-          <span id="turn-pill" class="turn-pill p1">Ход Игрока 1 (10с)</span>
-          <span class="p2-badge">🟣 И2: <strong id="p2-score">0</strong></span>
+        <div class="hud-top-stack">
+          <div class="hud-top-bar">
+            <span class="p1-badge">🔵 И1: <strong id="p1-score">0</strong></span>
+            <span id="turn-pill" class="turn-pill p1">Ход Игрока 1 (10с)</span>
+            <span class="p2-badge">🟣 И2: <strong id="p2-score">0</strong></span>
+          </div>
+          <div id="pvp-feedback" class="hud-feedback">Эстафета: атакуй соперника по очереди!</div>
         </div>
-
-        <div id="pvp-feedback" class="hud-feedback">Эстафета: атакуй соперника по очереди!</div>
 
         <div class="corner-dock dock-center">
           <div class="pad-square" id="turn-pad-box">
@@ -188,13 +186,11 @@ export function launchTwoPlayerBattle(
     });
   }
 
-  let currentSession: TwoPlayerSession | null = null;
   const cleanup = () => {
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
-    currentSession?.cleanup();
   };
 
   document.getElementById('btn-2p-exit')?.addEventListener('click', () => {
@@ -207,7 +203,7 @@ export function launchTwoPlayerBattle(
   });
   document.getElementById('btn-2p-retry')?.addEventListener('click', () => {
     cleanup();
-    currentSession = launchTwoPlayerBattle(container, variant, sound, recognizer, onExit);
+    onRestart();
   });
 
   let lastTime = performance.now();

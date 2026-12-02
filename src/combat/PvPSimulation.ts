@@ -299,10 +299,19 @@ export class PvPSimulation {
     const kind: CubeKind =
       r < 0.12 ? 'shield' : r < 0.2 ? 'ice' : r < 0.26 ? 'bomb' : r < 0.31 ? 'heart' : 'attack';
 
+    let x = 245 + Math.random() * 310;
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const candidate = 245 + Math.random() * 310;
+      if (this.cubes.every((c) => Math.abs(c.x - candidate) >= 64 || c.y > 120)) {
+        x = candidate;
+        break;
+      }
+    }
+
     this.cubes.push({
       id: this.nextId++,
       letter,
-      x: 245 + Math.random() * 310,
+      x,
       y: 36,
       size: 50,
       kind,
